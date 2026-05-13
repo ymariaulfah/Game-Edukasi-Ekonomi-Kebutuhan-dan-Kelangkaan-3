@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misi Makmur: Ekonomi & Kesejahteraan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            margin: 0;
+            color: #2d3748;
+        }
+
+        .game-container {
+            width: 95%;
+            max-width: 900px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            position: relative;
+            margin: 20px auto;
+        }
+
+        .btn-menu {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .btn-menu:hover {
+            transform: translateY(-3px);
+            border-color: #6366f1;
+            background-color: #f8fafc;
+        }
+
+        .hidden { display: none; }
+
+        .progress-bar {
+            height: 10px;
+            background: #edf2f7;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #48bb78;
+            transition: width 0.3s ease;
+        }
+
+        .card-option {
+            border: 2px solid #f1f5f9;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: #ffffff;
+        }
+
+        .card-option:hover {
+            border-color: #6366f1;
+            transform: scale(1.02);
+        }
+
+        .gemini-loading {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.8rem;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+    <source src="https://github.com/ymariaulfah/Lagu-Game-Proyek-IPAS-Ekonomi/raw/refs/heads/main/Playground_Equations.mp3" type="audio/mpeg">
+</audio>
+
+<div class="flex flex-col min-h-screen">
+    <div class="game-container flex-grow shadow-2xl" id="appWindow">
+        
+        <!-- Screen: Main Menu -->
+        <div id="screenMainMenu" class="p-8 md:p-12 text-center">
+            <div class="mb-6"><span class="text-7xl">🏬</span></div>
+            <h1 class="text-4xl font-extrabold text-indigo-600 mb-2">MISI MAKMUR</h1>
+            <p class="text-gray-500 mb-10 uppercase tracking-widest font-semibold text-sm">Proyek IPAS: Ekonomi & Kesejahteraan</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-10">
+                <button onclick="showScreen('screenTujuan')" class="btn-menu p-4 bg-white rounded-2xl shadow-sm flex flex-col items-center">
+                    <span class="text-3xl mb-2">🎯</span>
+                    <span class="font-bold text-gray-700 text-sm">Tujuan</span>
+                </button>
+                <button onclick="showScreen('screenKuis')" class="btn-menu p-4 bg-white rounded-2xl shadow-sm flex flex-col items-center">
+                    <span class="text-3xl mb-2">📝</span>
+                    <span class="font-bold text-gray-700 text-sm">Latihan</span>
+                </button>
+                <button onclick="showScreen('screenStart')" class="btn-menu p-4 bg-indigo-600 rounded-2xl shadow-lg flex flex-col items-center text-white">
+                    <span class="text-3xl mb-2">🎮</span>
+                    <span class="font-bold text-sm">Mulai Game</span>
+                </button>
+                <button onclick="showScreen('screenChatAI')" class="btn-menu p-4 bg-purple-100 rounded-2xl shadow-sm flex flex-col items-center border-purple-300 border">
+                    <span class="text-3xl mb-2">✨</span>
+                    <span class="font-bold text-purple-700 text-sm">Tanya AI</span>
+                </button>
+            </div>
+            <p class="text-xs text-gray-400 italic">Dikembangkan untuk SMK Negeri 1 Pandeglang</p>
+        </div>
+
+        <!-- Screen: Chat AI (New Gemini Feature) -->
+        <div id="screenChatAI" class="hidden p-8">
+            <button onclick="showScreen('screenMainMenu')" class="text-indigo-600 font-bold mb-6 flex items-center gap-2">
+                ← Kembali
+            </button>
+            <h2 class="text-2xl font-black text-purple-700 mb-4">✨ Tanya Pakar Ekonomi AI</h2>
+            <div class="bg-gray-50 rounded-2xl p-4 h-64 overflow-y-auto mb-4 border border-gray-200 text-sm" id="chatOutput">
+                <div class="bg-purple-100 text-purple-800 p-3 rounded-lg mb-2 max-w-[80%]">
+                    Halo! Saya asisten ekonomi AI. Kamu bisa bertanya apa saja tentang kebutuhan, kelangkaan, atau cara mengatur uang.
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <input type="text" id="chatInput" placeholder="Tanyakan sesuatu... (cth: Apa itu kelangkaan?)" class="flex-grow px-4 py-3 rounded-xl border focus:ring-2 focus:ring-purple-500 outline-none">
+                <button onclick="askGemini()" class="bg-purple-600 text-white px-6 py-3 rounded-xl font-bold">Kirim</button>
+            </div>
+        </div>
+
+        <!-- Screen: Tujuan Pembelajaran -->
+        <div id="screenTujuan" class="hidden p-8 md:p-12">
+            <button onclick="showScreen('screenMainMenu')" class="text-indigo-600 font-bold mb-6 flex items-center gap-2">
+                ← Kembali ke Menu
+            </button>
+            <h2 class="text-3xl font-black text-gray-800 mb-6">Tujuan Pembelajaran</h2>
+            <div class="space-y-4 text-gray-700 leading-relaxed">
+                <div class="bg-indigo-50 p-5 rounded-xl border-l-4 border-indigo-500">
+                    <p class="font-bold">1. Memahami Kebutuhan & Keinginan</p>
+                    <p class="text-sm">Siswa mampu membedakan antara kebutuhan mendesak dan keinginan tambahan dalam kehidupan sehari-hari.</p>
+                </div>
+                <div class="bg-green-50 p-5 rounded-xl border-l-4 border-green-500">
+                    <p class="font-bold">2. Analisis Kelangkaan</p>
+                    <p class="text-sm">Siswa mampu menganalisis penyebab terjadinya kelangkaan sumber daya dan dampaknya bagi masyarakat.</p>
+                </div>
+                <div class="bg-yellow-50 p-5 rounded-xl border-l-4 border-yellow-500">
+                    <p class="font-bold">3. Literasi Keuangan</p>
+                    <p class="text-sm">Siswa mampu menyusun skala prioritas dalam mengelola sumber daya (uang/waktu) yang terbatas.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Screen: Kuis (Latihan Soal) -->
+        <div id="screenKuis" class="hidden p-8">
+            <button onclick="showScreen('screenMainMenu')" class="text-indigo-600 font-bold mb-6 flex items-center gap-2">
+                ← Kembali ke Menu
+            </button>
+            <div id="quizContent">
+                <h2 class="text-2xl font-bold mb-4">Latihan Soal: Kebutuhan & Kelangkaan</h2>
+                <div class="bg-gray-50 p-6 rounded-2xl border border-gray-100 mb-6">
+                    <p id="quizQuestion" class="text-lg font-medium mb-4"></p>
+                    <div id="quizOptions" class="grid grid-cols-1 gap-3"></div>
+                </div>
+                <div class="flex justify-between items-center text-sm font-bold text-gray-400">
+                    <span>Progres: <span id="quizIndex">1</span>/5</span>
+                    <span>Skor Kuis: <span id="quizScoreDisplay">0</span></span>
+                </div>
+            </div>
+            <div id="quizResult" class="hidden text-center py-10">
+                <span class="text-6xl">🎓</span>
+                <h3 class="text-3xl font-black my-4">Kuis Selesai!</h3>
+                <p class="text-xl mb-6">Skor Kamu: <span id="finalQuizScore" class="font-black text-indigo-600">0</span></p>
+                <button onclick="resetQuiz()" class="bg-indigo-600 text-white px-8 py-3 rounded-full font-bold">Coba Lagi</button>
+            </div>
+        </div>
+
+        <!-- Screen: Identity (Game Start) -->
+        <div id="screenStart" class="hidden p-8 md:p-12 text-center">
+            <button onclick="showScreen('screenMainMenu')" class="text-indigo-600 font-bold mb-6 flex items-center gap-2">
+                ← Kembali
+            </button>
+            <h2 class="text-3xl font-black mb-8">Siapkan Identitasmu</h2>
+            <div class="max-w-sm mx-auto space-y-4 mb-8">
+                <input type="text" id="inputName" placeholder="Nama Lengkap" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                <input type="text" id="inputClass" placeholder="Kelas (Contoh: X-TJKT 1)" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+            </div>
+            <button onclick="initGame()" class="bg-indigo-600 text-white px-12 py-4 rounded-full font-bold text-xl w-full md:w-auto">
+                MASUK GAME
+            </button>
+        </div>
+
+        <!-- Screen: Gameplay -->
+        <div id="screenGame" class="hidden flex flex-col h-full">
+            <div class="bg-indigo-600 p-4 text-white flex flex-wrap justify-between items-center gap-2">
+                <div class="flex items-center gap-2">
+                    <div class="bg-indigo-700 px-3 py-1 rounded text-xs">
+                        <span class="opacity-70 block uppercase">Agen:</span>
+                        <span id="displayPlayer" class="font-bold">-</span>
+                    </div>
+                    <div class="bg-indigo-700 px-3 py-1 rounded text-xs">
+                        <span class="opacity-70 block uppercase">Kelas:</span>
+                        <span id="displayClass" class="font-bold">-</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-center">
+                        <span class="text-[10px] opacity-70 block">WAKTU</span>
+                        <span id="uiTimer" class="font-black text-xl text-yellow-300">30</span>
+                    </div>
+                    <div class="text-center">
+                        <span class="text-[10px] opacity-70 block">SKOR</span>
+                        <span id="uiScore" class="font-black text-xl">0</span>
+                    </div>
+                    <button onclick="toggleMusic()" id="musicBtn" class="bg-indigo-500 p-2 rounded-full">🔊</button>
+                </div>
+            </div>
+
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6 bg-gray-50 p-4 rounded-xl">
+                    <div class="flex-1 mr-6">
+                        <span class="text-[10px] font-bold text-gray-500 block mb-1 uppercase">Kesejahteraan (HP)</span>
+                        <div class="progress-bar"><div id="uiHealth" class="progress-fill" style="width: 100%"></div></div>
+                    </div>
+                    <div class="text-right">
+                        <span class="text-[10px] font-bold text-gray-500 block uppercase">Anggaran</span>
+                        <span id="uiMoney" class="text-lg font-black text-green-600">Rp 150.000</span>
+                    </div>
+                </div>
+
+                <div class="bg-indigo-50 p-6 rounded-2xl mb-6 min-h-[120px] flex items-center justify-center text-center border-2 border-indigo-100 border-dashed">
+                    <p id="scenarioText" class="text-lg md:text-xl font-bold text-indigo-900"></p>
+                </div>
+
+                <div id="optionsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+                <div class="mt-6 text-center text-[10px] font-bold text-gray-400">TANTANGAN <span id="uiLevel">1</span>/6</div>
+            </div>
+        </div>
+
+        <!-- Screen: Result -->
+        <div id="screenResult" class="hidden p-8 text-center overflow-y-auto max-h-[85vh]">
+            <div id="resultIcon" class="text-7xl mb-4">🏆</div>
+            <h2 class="text-3xl font-black text-gray-800 mb-2 italic">MISI SELESAI!</h2>
+            <p id="resultInfo" class="text-indigo-600 font-bold mb-6"></p>
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-gray-50 p-4 rounded-xl border">
+                    <p class="text-xs text-gray-400 font-bold">SKOR AKHIR</p>
+                    <p id="finalScore" class="text-3xl font-black text-indigo-600">0</p>
+                </div>
+                <div class="bg-gray-50 p-4 rounded-xl border">
+                    <p class="text-xs text-gray-400 font-bold">SISA UANG</p>
+                    <p id="finalMoney" class="text-xl font-black text-green-600">Rp 0</p>
+                </div>
+            </div>
+            
+            <!-- AI Feedback Section -->
+            <div class="bg-purple-50 p-6 rounded-2xl border border-purple-200 mb-6 text-left">
+                <h3 class="font-bold text-purple-700 flex items-center gap-2 mb-2">
+                    <span>✨ Analisis Ekonomi AI</span>
+                </h3>
+                <div id="aiFeedback" class="text-sm text-purple-900 leading-relaxed italic">
+                    Menghubungkan ke asisten AI untuk menganalisis gaya belanjamu...
+                </div>
+            </div>
+
+            <p id="resultMessage" class="text-gray-500 mb-8"></p>
+            <div class="flex flex-col gap-3">
+                <button onclick="showScreen('screenMainMenu')" class="bg-indigo-600 text-white px-10 py-3 rounded-full font-bold">Kembali ke Menu</button>
+            </div>
+        </div>
+
+    </div>
+
+    <footer>
+        &copy; 2026 Yayu Maria Ulfah - SMK Negeri 1 Pandeglang | Projek IPAS Ekonomi
+    </footer>
+</div>
+
+<script>
+    // --- GEMINI API INTEGRATION ---
+    const apiKey = ""; // Environment handles this
+    
+    async function callGemini(prompt, systemPrompt = "Kamu adalah pakar ekonomi edukatif.") {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+        
+        const payload = {
+            contents: [{ parts: [{ text: prompt }] }],
+            systemInstruction: { parts: [{ text: systemPrompt }] }
+        };
+
+        let retries = 0;
+        while (retries < 5) {
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                return result.candidates?.[0]?.content?.parts?.[0]?.text;
+            } catch (err) {
+                retries++;
+                await new Promise(r => setTimeout(r, Math.pow(2, retries) * 1000));
+            }
+        }
+        return "Maaf, AI sedang sibuk. Coba lagi nanti ya!";
+    }
+
+    async function askGemini() {
+        const input = document.getElementById('chatInput');
+        const output = document.getElementById('chatOutput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        input.value = "";
+        output.innerHTML += `<div class="bg-white p-3 rounded-lg mb-2 ml-auto max-w-[80%] text-right border shadow-sm">${text}</div>`;
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = "bg-purple-100 text-purple-800 p-3 rounded-lg mb-2 max-w-[80%] gemini-loading";
+        loadingDiv.innerText = "✨ Berpikir...";
+        output.appendChild(loadingDiv);
+        output.scrollTop = output.scrollHeight;
+
+        const response = await callGemini(text, "Kamu adalah asisten guru ekonomi di SMK Negeri 1 Pandeglang. Jawablah pertanyaan siswa dengan bahasa yang mudah dimengerti, sopan, dan edukatif.");
+        
+        output.removeChild(loadingDiv);
+        output.innerHTML += `<div class="bg-purple-100 text-purple-800 p-3 rounded-lg mb-2 max-w-[80%]">${response}</div>`;
+        output.scrollTop = output.scrollHeight;
+    }
+
+    async function getAIFeedback(stats) {
+        const prompt = `Analisis hasil permainan ekonomi ini: Nama: ${stats.name}, Skor: ${stats.score}, Sisa Uang: ${stats.money}, Kesehatan: ${stats.health}%. Berikan saran singkat (2-3 kalimat) tentang bagaimana dia mengelola uangnya berdasarkan konsep kebutuhan vs keinginan. Sapa sebagai agen ekonomi.`;
+        const feedback = await callGemini(prompt, "Kamu adalah pakar literasi keuangan yang memberikan feedback pada simulasi pengelolaan uang.");
+        document.getElementById('aiFeedback').innerText = feedback;
+    }
+
+    // --- DATA ---
+    const quizData = [
+        {
+            q: "Apa yang dimaksud dengan kelangkaan dalam ekonomi?",
+            a: ["Barang yang sangat mahal", "Kondisi di mana sumber daya tidak cukup memenuhi kebutuhan", "Jumlah penduduk yang terlalu sedikit", "Banyaknya uang yang beredar"],
+            correct: 1
+        },
+        {
+            q: "Manakah yang merupakan kebutuhan primer bagi siswa?",
+            a: ["Sepatu olahraga bermerek", "Buku pelajaran dan alat tulis", "Smartphone gaming", "Tiket konser"],
+            correct: 1
+        },
+        {
+            q: "Skala prioritas dibuat bertujuan untuk...",
+            a: ["Memamerkan kekayaan", "Memenuhi semua keinginan tanpa batas", "Menentukan kebutuhan mana yang harus didahulukan", "Mengumpulkan uang sebanyak-banyaknya"],
+            correct: 2
+        },
+        {
+            q: "Faktor penyebab kelangkaan adalah...",
+            a: ["Sumber daya alam yang melimpah", "Pertumbuhan penduduk yang lambat", "Keterbatasan kemampuan produksi", "Kecanggihan teknologi"],
+            correct: 2
+        },
+        {
+            q: "Jas hujan saat musim hujan termasuk kebutuhan berdasarkan...",
+            a: ["Waktu", "Sifat", "Subjek", "Intensitas"],
+            correct: 0
+        }
+    ];
+
+    const scenarios = [
+        {
+            text: "Perutmu lapar sekali saat istirahat. Apa yang kamu beli?",
+            options: [
+                { text: "Nasi Rames (Rp 15rb)", value: 15000, impact: 25, type: "need", feedback: "Pilihan bijak! Makan adalah kebutuhan primer." },
+                { text: "Camilan Import (Rp 45rb)", value: 45000, impact: 10, type: "want", feedback: "Mahal dan kurang kenyang. Ini termasuk keinginan." }
+            ]
+        },
+        {
+            text: "Buku catatanmu habis, tapi ada promo skin hero favorit di game.",
+            options: [
+                { text: "Beli Buku Tulis (Rp 5rb)", value: 5000, impact: 20, type: "need", feedback: "Mantap! Prioritas pendidikan nomor satu." },
+                { text: "Beli Skin Hero (Rp 50rb)", value: 50000, impact: 5, type: "want", feedback: "Skin tidak membantumu belajar. Kamu boros!" }
+            ]
+        },
+        {
+            text: "Bensin langka! Harga naik 2 kali lipat. Apa pilihanmu?",
+            options: [
+                { text: "Naik Sepeda/Jalan Kaki", value: 0, impact: 15, type: "need", feedback: "Sehat dan hemat energi saat terjadi kelangkaan!" },
+                { text: "Minta Antar Mobil Pribadi", value: 30000, impact: 5, type: "want", feedback: "Sangat mahal saat harga bensin melonjak tinggi." }
+            ]
+        },
+        {
+            text: "Sepatumu jebol. Kamu butuh sepatu untuk sekolah besok.",
+            options: [
+                { text: "Sepatu Standar Kuat (Rp 90rb)", value: 90000, impact: 30, type: "need", feedback: "Tepat sasaran untuk menunjang sekolah." },
+                { text: "Sepatu Gaya (Rp 145rb)", value: 145000, impact: 15, type: "want", feedback: "Uangmu hampir habis hanya untuk merk!" }
+            ]
+        },
+        {
+            text: "Butuh internet untuk kirim tugas lewat G-Class.",
+            options: [
+                { text: "Paket Belajar (Rp 10rb)", value: 10000, impact: 25, type: "need", feedback: "Cerdas! Murah dan tugas terkirim." },
+                { text: "Paket Full HD (Rp 80rb)", value: 80000, impact: 15, type: "want", feedback: "Kebutuhan tugas terpenuhi, tapi dompet jebol." }
+            ]
+        },
+        {
+            text: "Musim hujan datang! Kamu belum punya payung.",
+            options: [
+                { text: "Payung Lipat (Rp 35rb)", value: 35000, impact: 20, type: "need", feedback: "Perlindungan penting agar tidak jatuh sakit." },
+                { text: "Nunggu Hujan di Kafe (Rp 50rb)", value: 50000, impact: 5, type: "want", feedback: "Kamu tertahan di kafe dan keluar uang lebih banyak." }
+            ]
+        }
+    ];
+
+    // --- STATE ---
+    let currentScreen = 'screenMainMenu';
+    let quizIdx = 0;
+    let quizScore = 0;
+    
+    let gLevel = 0;
+    let gMoney = 150000;
+    let gHealth = 100;
+    let gScore = 0;
+    let gTimer = 30;
+    let gInterval;
+    let isMusicOn = false;
+
+    // --- NAV ---
+    function showScreen(id) {
+        document.getElementById(currentScreen).classList.add('hidden');
+        document.getElementById(id).classList.remove('hidden');
+        currentScreen = id;
+        if(id === 'screenKuis') startQuiz();
+    }
+
+    // --- KUIS LOGIC ---
+    function startQuiz() {
+        quizIdx = 0;
+        quizScore = 0;
+        document.getElementById('quizContent').classList.remove('hidden');
+        document.getElementById('quizResult').classList.add('hidden');
+        renderQuiz();
+    }
+
+    function renderQuiz() {
+        const item = quizData[quizIdx];
+        document.getElementById('quizIndex').innerText = quizIdx + 1;
+        document.getElementById('quizQuestion').innerText = item.q;
+        document.getElementById('quizScoreDisplay').innerText = quizScore;
+        
+        const container = document.getElementById('quizOptions');
+        container.innerHTML = '';
+        item.a.forEach((ans, i) => {
+            const b = document.createElement('button');
+            b.className = "w-full text-left p-4 rounded-xl border border-gray-200 hover:bg-indigo-50 transition";
+            b.innerText = ans;
+            b.onclick = () => checkQuiz(i);
+            container.appendChild(b);
+        });
+    }
+
+    function checkQuiz(choice) {
+        if(choice === quizData[quizIdx].correct) quizScore += 20;
+        quizIdx++;
+        if(quizIdx < quizData.length) renderQuiz();
+        else {
+            document.getElementById('quizContent').classList.add('hidden');
+            document.getElementById('quizResult').classList.remove('hidden');
+            document.getElementById('finalQuizScore').innerText = quizScore;
+        }
+    }
+
+    function resetQuiz() { startQuiz(); }
+
+    // --- GAME LOGIC ---
+    function initGame() {
+        const n = document.getElementById('inputName').value.trim();
+        const c = document.getElementById('inputClass').value.trim();
+        if(!n || !c) return alert("Isi nama dan kelas!");
+        
+        document.getElementById('bgMusic').play().then(()=>isMusicOn=true).catch(()=>{});
+        document.getElementById('displayPlayer').innerText = n;
+        document.getElementById('displayClass').innerText = c;
+        
+        gLevel = 0; gMoney = 150000; gHealth = 100; gScore = 0;
+        showScreen('screenGame');
+        renderLevel();
+    }
+
+    function toggleMusic() {
+        const m = document.getElementById('bgMusic');
+        if(isMusicOn) { m.pause(); document.getElementById('musicBtn').innerText="🔇"; }
+        else { m.play(); document.getElementById('musicBtn').innerText="🔊"; }
+        isMusicOn = !isMusicOn;
+    }
+
+    function renderLevel() {
+        if(gLevel >= scenarios.length || gHealth <= 0) return endGame();
+        
+        startTimer();
+        const s = scenarios[gLevel];
+        document.getElementById('scenarioText').innerText = s.text;
+        document.getElementById('uiMoney').innerText = "Rp " + gMoney.toLocaleString('id-ID');
+        document.getElementById('uiHealth').style.width = gHealth + "%";
+        document.getElementById('uiLevel').innerText = gLevel + 1;
+        document.getElementById('uiScore').innerText = gScore;
+
+        const optCont = document.getElementById('optionsContainer');
+        optCont.innerHTML = '';
+        s.options.forEach(o => {
+            const d = document.createElement('div');
+            d.className = "card-option p-4 rounded-xl shadow-sm flex flex-col justify-between h-full";
+            d.innerHTML = `
+                <p class="font-bold text-gray-800 mb-2">${o.text}</p>
+                <div class="flex justify-between items-center text-[11px] font-bold">
+                    <span class="text-indigo-500">Rp ${o.value.toLocaleString()}</span>
+                    <span class="text-green-600">+${o.impact} HP</span>
+                </div>
+            `;
+            d.onclick = () => pickOption(o);
+            optCont.appendChild(d);
+        });
+    }
+
+    function startTimer() {
+        clearInterval(gInterval);
+        gTimer = 30;
+        document.getElementById('uiTimer').innerText = gTimer;
+        gInterval = setInterval(() => {
+            gTimer--;
+            document.getElementById('uiTimer').innerText = gTimer;
+            if(gTimer <= 0) { clearInterval(gInterval); gHealth -= 15; nextLevel("Waktu habis! Kesejahteraan menurun."); }
+        }, 1000);
+    }
+
+    function pickOption(o) {
+        if(gMoney < o.value) return alert("Kelangkaan Dana! Uangmu tidak cukup.");
+        clearInterval(gInterval);
+        gMoney -= o.value;
+        gHealth = Math.min(100, gHealth + o.impact);
+        gScore += (o.type === 'need' ? 50 : 10) + gTimer;
+        nextLevel(o.feedback);
+    }
+
+    function nextLevel(msg) {
+        const m = document.createElement('div');
+        m.className = "fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-[99]";
+        m.innerHTML = `<div class="bg-white p-6 rounded-2xl text-center max-w-sm">
+            <p class="mb-6 font-bold">${msg}</p>
+            <button id="okBtn" class="bg-indigo-600 text-white px-8 py-2 rounded-full font-bold">Lanjut</button>
+        </div>`;
+        document.body.appendChild(m);
+        document.getElementById('okBtn').onclick = () => {
+            document.body.removeChild(m);
+            gLevel++; renderLevel();
+        };
+    }
+
+    function endGame() {
+        showScreen('screenResult');
+        const name = document.getElementById('displayPlayer').innerText;
+        document.getElementById('resultInfo').innerText = `${name} | ${document.getElementById('displayClass').innerText}`;
+        const final = gScore + (gHealth * 5) + (gMoney / 500);
+        document.getElementById('finalScore').innerText = Math.floor(final);
+        document.getElementById('finalMoney').innerText = "Rp " + gMoney.toLocaleString();
+        
+        if(gHealth <= 0) {
+            document.getElementById('resultIcon').innerText = "😵";
+            document.getElementById('resultMessage').innerText = "Kamu mengabaikan kebutuhan dasar. Kesejahteraan gagal!";
+        } else {
+            document.getElementById('resultIcon').innerText = "🏆";
+            document.getElementById('resultMessage').innerText = "Hebat! Kamu paham mengelola kelangkaan dan memprioritaskan kebutuhan.";
+        }
+
+        // Call Gemini for Analysis
+        getAIFeedback({
+            name: name,
+            score: Math.floor(final),
+            money: gMoney,
+            health: gHealth
+        });
+    }
+</script>
+</body>
+</html>
